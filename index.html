@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Atlas de Técnicas del Arte Textil</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --ocre:    #C4862A;
+      --ocre-lt: #E8A94A;
+      --verde:   #66045C;
+      --crema:   #F5EDD8;
+      --crema-dk:#EDE0C4;
+      --text:    #1A1208;
+      --muted:   #6B5840;
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--crema);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 3rem 1.5rem 5rem;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Textile-inspired background pattern */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        repeating-linear-gradient(0deg,   transparent, transparent 39px, rgba(196,134,42,.08) 39px, rgba(196,134,42,.08) 40px),
+        repeating-linear-gradient(90deg,  transparent, transparent 39px, rgba(196,134,42,.08) 39px, rgba(196,134,42,.08) 40px);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .wrapper {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 520px;
+    }
+
+    /* Header */
+    .header {
+      text-align: center;
+      margin-bottom: 3rem;
+    }
+
+    .header-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: .5rem;
+      background: var(--verde);
+      color: var(--crema);
+      font-size: .7rem;
+      font-weight: 500;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      padding: .35rem .9rem;
+      border-radius: 2rem;
+      margin-bottom: 1.4rem;
+    }
+
+    .header-badge span { font-size: .85rem; }
+
+    h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.7rem, 5vw, 2.4rem);
+      line-height: 1.15;
+      color: var(--verde);
+      margin-bottom: .5rem;
+    }
+
+    h1 em {
+      font-style: normal;
+      color: var(--ocre);
+    }
+
+    .subtitle {
+      font-size: .875rem;
+      color: var(--muted);
+      font-weight: 300;
+      letter-spacing: .02em;
+    }
+
+    /* Divider */
+    .divider {
+      width: 4rem;
+      height: 2px;
+      background: linear-gradient(90deg, var(--ocre), var(--ocre-lt));
+      margin: 1.4rem auto;
+      border-radius: 2px;
+    }
+
+    /* Links */
+    .links {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .link-card {
+      display: flex;
+      align-items: center;
+      gap: 1.1rem;
+      background: white;
+      border: 1.5px solid var(--crema-dk);
+      border-radius: 14px;
+      padding: 1rem 1.2rem;
+      text-decoration: none;
+      color: var(--text);
+      cursor: pointer;
+      transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+      box-shadow: 0 2px 8px rgba(0,0,0,.05);
+    }
+
+    .link-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(0,0,0,.1);
+      border-color: var(--ocre-lt);
+    }
+
+    .link-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 1.2rem;
+    }
+
+    .icon-atlas  { background: #EAF2EC; }
+    .icon-pdf    { background: #FEF3E2; }
+    .icon-taller { background: #EDF1F8; }
+
+    .link-text { flex: 1; }
+
+    .link-title {
+      font-weight: 500;
+      font-size: .95rem;
+      margin-bottom: .18rem;
+    }
+
+    .link-desc {
+      font-size: .78rem;
+      color: var(--muted);
+      font-weight: 300;
+    }
+
+    .link-arrow {
+      color: var(--muted);
+      font-size: 1rem;
+      transition: transform .18s ease;
+    }
+
+    .link-card:hover .link-arrow {
+      transform: translateX(3px);
+      color: var(--ocre);
+    }
+
+    /* Section labels */
+    .section-label {
+      font-size: .7rem;
+      font-weight: 500;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin: 1.6rem 0 .6rem .2rem;
+    }
+
+    /* PDF Viewer overlay */
+    .overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(10,8,4,.75);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      backdrop-filter: blur(4px);
+    }
+
+    .overlay.active { display: flex; }
+
+    .viewer-box {
+      background: white;
+      border-radius: 16px;
+      overflow: hidden;
+      width: 100%;
+      max-width: 860px;
+      height: 90vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 24px 60px rgba(0,0,0,.4);
+    }
+
+    .viewer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: .8rem 1.2rem;
+      background: var(--verde);
+      color: var(--crema);
+    }
+
+    .viewer-title {
+      font-family: 'Playfair Display', serif;
+      font-size: .95rem;
+    }
+
+    .viewer-actions {
+      display: flex;
+      gap: .5rem;
+    }
+
+    .viewer-btn {
+      background: rgba(255,255,255,.15);
+      color: var(--crema);
+      border: none;
+      border-radius: 6px;
+      padding: .35rem .7rem;
+      font-size: .78rem;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: .3rem;
+      transition: background .15s;
+    }
+
+    .viewer-btn:hover { background: rgba(255,255,255,.25); }
+
+    .viewer-btn.close-btn {
+      background: rgba(255,255,255,.1);
+      font-size: 1.1rem;
+      padding: .3rem .6rem;
+    }
+
+    iframe.pdf-frame {
+      flex: 1;
+      border: none;
+      width: 100%;
+    }
+
+    /* Footer */
+    footer {
+      margin-top: 3rem;
+      text-align: center;
+      font-size: .72rem;
+      color: var(--muted);
+      font-weight: 300;
+    }
+
+    footer img { height: 24px; opacity: .5; vertical-align: middle; margin: 0 4px; }
+  </style>
+</head>
+<body>
+
+<div class="wrapper">
+
+  <header class="header">
+    <div class="header-badge">
+      Encuentro Nacional · Original
+    </div>
+    <h1>Atlas Nacional de<br>Técnicas del <em>Arte Textil</em></h1>
+    <div class="divider"></div>
+    <p class="subtitle">Registro participativo del patrimonio textil de México</p>
+  </header>
+
+  <div class="links">
+
+    <p class="section-label">Plataforma</p>
+
+    <a class="link-card" href="https://unescomexico.github.io/atlas_plataforma_original/" target="_blank" rel="noopener">
+      <div class="link-icon icon-atlas">🗺️</div>
+      <div class="link-text">
+        <div class="link-title">Plataforma del Atlas</div>
+        <div class="link-desc">Explorar técnicas, mapas y fichas interactivas</div>
+      </div>
+      <span class="link-arrow">→</span>
+    </a>
+
+    <a class="link-card" href="https://appatlastaller-production-431b.up.railway.app/" target="_blank" rel="noopener">
+      <div class="link-icon icon-taller">⚙️</div>
+      <div class="link-text">
+        <div class="link-title">Aplicación para taller</div>
+        <div class="link-desc">Herramienta de clasificación de técnicas</div>
+      </div>
+      <span class="link-arrow">→</span>
+    </a>
+
+    <p class="section-label">Documentos</p>
+
+    <div class="link-card" onclick="handlePDF('informe.pdf', 'Informe de Registros')">
+      <div class="link-icon icon-pdf">📄</div>
+      <div class="link-text">
+        <div class="link-title">Informe de registros</div>
+        <div class="link-desc">Reporte completo de hallazgos y datos del Atlas</div>
+      </div>
+      <span class="link-arrow" id="arrow-informe">→</span>
+    </div>
+
+    <div class="link-card" onclick="handlePDF('folleto.pdf', 'Folleto del Encuentro')">
+      <div class="link-icon icon-pdf">📋</div>
+      <div class="link-text">
+        <div class="link-title">Folleto</div>
+        <div class="link-desc">Presentación del Encuentro Nacional de Arte Textil</div>
+      </div>
+      <span class="link-arrow" id="arrow-folleto">→</span>
+    </div>
+
+    <div class="link-card" onclick="handlePDF('listado.pdf', 'Listado de Técnicas')">
+      <div class="link-icon icon-pdf">📑</div>
+      <div class="link-text">
+        <div class="link-title">Listado de técnicas</div>
+        <div class="link-desc">Catálogo de las 161 técnicas documentadas</div>
+      </div>
+      <span class="link-arrow" id="arrow-listado">→</span>
+    </div>
+
+  </div>
+
+  <footer>
+    UNESCO México
+  </footer>
+
+</div>
+
+<!-- PDF Viewer Overlay -->
+<div class="overlay" id="pdfOverlay" onclick="closeOnBg(event)">
+  <div class="viewer-box">
+    <div class="viewer-header">
+      <span class="viewer-title" id="viewerTitle">Documento</span>
+      <div class="viewer-actions">
+        <a class="viewer-btn" id="downloadBtn" download>⬇ Descargar</a>
+        <button class="viewer-btn close-btn" onclick="closePDF()">✕</button>
+      </div>
+    </div>
+    <iframe class="pdf-frame" id="pdfFrame" src=""></iframe>
+  </div>
+</div>
+
+<script>
+  function isMobile() {
+    return /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || window.innerWidth < 768;
+  }
+
+  // Update PDF card descriptions on mobile to hint at download
+  window.addEventListener('DOMContentLoaded', () => {
+    if (isMobile()) {
+      document.querySelectorAll('.link-card [onclick]').forEach(card => {
+        const desc = card.querySelector('.link-desc');
+        if (desc) desc.textContent += ' · Toca para descargar';
+        const arrow = card.querySelector('.link-arrow');
+        if (arrow) arrow.textContent = '⬇';
+      });
+    }
+  });
+
+  function handlePDF(file, title) {
+    if (isMobile()) {
+      // On mobile: open PDF directly so the browser/OS handles it
+      window.open(file, '_blank');
+    } else {
+      openPDF(file, title);
+    }
+  }
+
+  function openPDF(file, title) {
+    document.getElementById('pdfFrame').src = file;
+    document.getElementById('viewerTitle').textContent = title;
+    document.getElementById('downloadBtn').href = file;
+    document.getElementById('pdfOverlay').classList.add('active');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closePDF() {
+    document.getElementById('pdfOverlay').classList.remove('active');
+    document.getElementById('pdfFrame').src = '';
+    document.body.style.overflow = '';
+  }
+
+  function closeOnBg(e) {
+    if (e.target === document.getElementById('pdfOverlay')) closePDF();
+  }
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') closePDF();
+  });
+</script>
+
+</body>
+</html>
